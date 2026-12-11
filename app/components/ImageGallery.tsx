@@ -1,129 +1,77 @@
-import { useState, useEffect } from 'react';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+import { useCallback, useEffect, useState } from "react";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { cloudinary } from "~/lib/cloudinary";
 
-interface ImageGalleryProps {
-    images: string[];
-}
+const preventSave = (event: React.MouseEvent) => event.preventDefault();
 
-const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
-    const [currentIndex, setCurrentIndex] = useState<number | null>(null);
+const controlClass = "absolute bg-black px-4 py-2 text-2xl text-white rounded-full";
 
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (currentIndex !== null) {
-                switch (event.key) {
-                    case 'Escape':
-                        closeLightbox();
-                        break;
-                    case 'ArrowRight':
-                    case ' ':
-                        goToNext();
-                        break;
-                    case 'ArrowLeft':
-                        goToPrevious();
-                        break;
-                    default:
-                        break;
-                }
-            }
-        };
+export default function ImageGallery({ images, title }: { images: string[]; title: string }) {
+  const [current, setCurrent] = useState<number | null>(null);
 
-        if (currentIndex !== null) {
-            document.body.style.overflow = 'hidden';
-            window.addEventListener('keydown', handleKeyDown);
-        } else {
-            document.body.style.overflow = '';
-            window.removeEventListener('keydown', handleKeyDown);
-        }
+  const close = useCallback(() => setCurrent(null), []);
+  const step = useCallback(
+    (delta: number) =>
+      setCurrent((i) => (i === null ? i : (i + delta + images.length) % images.length)),
+    [images.length],
+  );
 
-        return () => {
-            document.body.style.overflow = '';
-            window.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [currentIndex]);
-
-    const openLightbox = (index: number) => {
-        setCurrentIndex(index);
+  // While the lightbox is open: lock page scroll and handle arrow/space/escape keys.
+  useEffect(() => {
+    if (current === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      else if (event.key === "ArrowRight" || event.key === " ") step(1);
+      else if (event.key === "ArrowLeft") step(-1);
     };
-
-    const closeLightbox = () => {
-        setCurrentIndex(null);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
     };
+  }, [current, close, step]);
 
-    const goToPrevious = () => {
-        if (currentIndex !== null) {
-            setCurrentIndex((currentIndex - 1 + images.length) % images.length);
-        }
-    };
+  return (
+    <div className="mx-auto w-[90%] sm:w-[80%]">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+        {images.map((image, index) => (
+          <button key={image} type="button" onClick={() => setCurrent(index)}>
+            <img
+              src={cloudinary(image, 800)}
+              alt={`${title} ${index + 1}`}
+              loading="lazy"
+              className="h-[200px] w-full object-cover"
+              onContextMenu={preventSave}
+            />
+          </button>
+        ))}
+      </div>
 
-    const goToNext = () => {
-        if (currentIndex !== null) {
-            setCurrentIndex((currentIndex + 1) % images.length);
-        }
-    };
-
-    return (
-        <div className="image-gallery" style={{
-            width: '80%',
-            margin: '0 auto',
-            '@media (max-width: 600px)': {
-                width: '90%',
-            }
-        }}>
-            <div className="thumbnails" style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                gap: '10px',
-                '@media (max-width: 600px)': {
-                    gridTemplateColumns: 'repeat(1, 1fr)',
-                }
-            }}>
-                {images.map((image, index) => (
-                    <img
-                        key={`${index}-${image}`}
-                        src={image}
-                        alt={`Thumbnail ${index + 1}`}
-                        onClick={() => openLightbox(index)}
-                        onKeyUp={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                openLightbox(index);
-                            }
-                        }}
-                        onContextMenu={(event) => event.preventDefault()}
-                        style={{ height: '200px', width: '100%', objectFit: 'cover' }}
-                    />
-                ))}
-            </div>
-            {currentIndex !== null && (
-                <div className="lightbox" style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-                    color: 'white',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000
-                }}>
-                    <button type="button" onClick={goToPrevious} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} className="text-white text-2xl bg-black px-4 py-2 rounded-full">
-                        <FaArrowLeft />
-                    </button>
-                    <img src={images[currentIndex]} alt="Lightbox" style={{
-                        maxWidth: '75%',
-                        maxHeight: '75%',
-                        objectFit: 'contain'
-                    }} onContextMenu={(event) => event.preventDefault()} />
-                    <button type="button" onClick={goToNext} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)' }} className="text-white text-2xl bg-black px-4 py-2 rounded-full">
-                        <FaArrowRight />
-                    </button>
-                    <button type="button" onClick={closeLightbox} style={{ position: 'absolute', top: '10px', right: '10px' }} className="text-white text-2xl bg-black px-4 py-2 rounded-full"> Close </button>
-                </div>
-            )}
+      {current !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title}, photo ${current + 1} of ${images.length}`}
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 text-white"
+        >
+          <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={`${controlClass} left-2.5 top-1/2 -translate-y-1/2`}>
+            <FaArrowLeft />
+          </button>
+          <img
+            src={cloudinary(images[current], 2000)}
+            alt={`${title} ${current + 1}`}
+            className="max-h-[75%] max-w-[75%] object-contain"
+            onContextMenu={preventSave}
+          />
+          <button type="button" onClick={() => step(1)} aria-label="Next photo" className={`${controlClass} right-2.5 top-1/2 -translate-y-1/2`}>
+            <FaArrowRight />
+          </button>
+          <button type="button" onClick={close} className={`${controlClass} right-2.5 top-2.5`}>
+            Close
+          </button>
         </div>
-    );
-};
-
-export default ImageGallery;
+      )}
+    </div>
+  );
+}

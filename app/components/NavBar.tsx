@@ -1,75 +1,49 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from '@remix-run/react';
-import { FaBars } from 'react-icons/fa';
+import { useState } from "react";
+import { Link } from "@remix-run/react";
+import { FaBars } from "react-icons/fa";
 
+const pages = [
+  { to: "/arts", label: "arts" },
+  { to: "/computer-science", label: "computer science" },
+  { to: "/contact", label: "contact" },
+  { to: "/resume", label: "resume" },
+];
 
-export default function Navbar() {
+export default function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
-  const navigate = useNavigate();
-
-  const handleLinkClick = (link: string) => {
-    setIsOpen(false);
-    navigate(`./${link}`);
-  };
+  const close = () => setIsOpen(false);
 
   return (
-    <nav className="bg-black text-white p-4 w-full">
+    <nav className="w-full bg-black p-4 text-white">
       <div className="flex items-center">
-        <button type="button" className="text-xl font-bold no-underline text-white pb-2" onClick={(e) => {
-          e.preventDefault();
-          handleLinkClick('');
-        }}>rodrigo meza pineda</button>
-        <div className="hidden md:flex md:gap-8 md:items-center ml-10">
-          <button type="button" className="block py-2 px-1 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('arts');
-          }}>arts</button>
-          <button type="button" className="block py-2 px-1 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('computer-science');
-          }}>computer science</button>
-          <button type="button" className="block py-2 px-1 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('contact');
-          }}>contact</button>
-          <button type="button" className="block py-2 px-1 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('resume');
-          }}>resume</button>
+        <Link to="/" onClick={close} className="pb-2 text-xl font-bold">
+          rodrigo meza pineda
+        </Link>
+        <div className="ml-10 hidden md:flex md:items-center md:gap-8">
+          {pages.map(({ to, label }) => (
+            <Link key={to} to={to} prefetch="intent" className="block px-1 py-2">
+              {label}
+            </Link>
+          ))}
         </div>
         <button
           type="button"
-          className="md:hidden ml-auto"
+          className="ml-auto md:hidden"
+          aria-label="Menu"
+          aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
         >
-          <FaBars className="h-6 w-6 text-white" />
+          <FaBars className="h-6 w-6" />
         </button>
       </div>
-      <ul className={`md:hidden ${isOpen ? 'block' : 'hidden'}`}>
-        <li>
-          <button type="button" className="block py-2 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('arts');
-          }}>arts</button>
-        </li>
-        <li>
-          <button type="button" className="block py-2 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('computer-science');
-          }}>computer science</button>
-        </li>
-        <li>
-          <button type="button" className="block py-2 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('contact');
-          }}>contact</button>
-        </li>
-        <li>
-          <button type="button" className="block py-2 text-white no-underline" onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('resume');
-          }}>resume</button>
-        </li>
+      <ul className={`md:hidden ${isOpen ? "block" : "hidden"}`}>
+        {pages.map(({ to, label }) => (
+          <li key={to}>
+            <Link to={to} onClick={close} className="block py-2">
+              {label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

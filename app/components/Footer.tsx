@@ -1,8 +1,6 @@
-import React from 'react';
-
 export default function Footer() {
   return (
-    <footer style={{ padding: '1rem', backgroundColor: '#000', color: '#fff', textAlign: 'center' }}>
+    <footer className="bg-black p-4 text-center text-white">
       <p>&copy; {new Date().getFullYear()} rodrigo meza pineda</p>
     </footer>
   );

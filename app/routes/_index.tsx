@@ -1,4 +1,5 @@
 import type { MetaFunction } from "@remix-run/node";
+import { cloudinary } from "~/lib/cloudinary";
 
 export const meta: MetaFunction = () => {
   return [
@@ -21,8 +22,8 @@ export default function Index() {
       </div>
       <div className="md:w-1/2 order-1 md:order-2 pt-2 pb-4 px-4">
         <img
-          src="https://res.cloudinary.com/dxewrioco/image/upload/v1718144287/rod_rfzpg4.jpg"
-          alt="Profile" 
+          src={cloudinary("https://res.cloudinary.com/dxewrioco/image/upload/v1718144287/rod_rfzpg4.jpg", 1200)}
+          alt="Rodrigo Meza Pineda"
           className="rounded-lg shadow-lg"
         />
       </div>

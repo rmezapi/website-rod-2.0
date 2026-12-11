@@ -6,11 +6,10 @@ publish = "build/client"
 command = "npm run dev"
 framework = "vite"
 
-# Set immutable caching for static files, because they have fingerprinted filenames
-
+# Vite fingerprints the files in /assets (e.g. root-Bx3k9.js), so a changed
+# file always gets a new name and browsers can cache these forever.
 [[headers]]
-for = "/build/*"
+for = "/assets/*"
 
 [headers.values]
-
-"Cache-Control" = "public, max-age=31560000, immutable"
+"Cache-Control" = "public, max-age=31536000, immutable"
